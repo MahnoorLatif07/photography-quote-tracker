@@ -1,3 +1,4 @@
+```mermaid
 classDiagram
     class ABC {
         <<abstract>>
@@ -74,3 +75,4 @@ classDiagram
     BaseQuote <|-- PortraitPackageQuote
     QuoteTrackerService "1" o-- "*" BaseQuote : manages
     QuoteTrackerGUI "1" --> "1" QuoteTrackerService : uses
+```

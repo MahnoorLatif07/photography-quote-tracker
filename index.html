@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière Studio | Photography Quote & Album Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b1120;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 20px 48px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .header h1 {
+            font-size: 1.65rem;
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .header p {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .btn:hover { background: #334155; }
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            width: 100%;
+            margin-top: 10px;
+            padding: 11px 16px;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .alert-box {
+            margin-bottom: 18px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: #172554;
+            border: 1px solid #1d4ed8;
+            color: #dbeafe;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .stat-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .stat-card span {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .stat-card h2 {
+            font-size: 1.45rem;
+            color: #f59e0b;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .panel {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .panel h3 {
+            font-size: 1.08rem;
+            color: #f8fafc;
+            margin-bottom: 14px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.9rem;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-link {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            color: #cbd5e1;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        .filter-link.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 10px;
+            border-bottom: 1px solid #1f2937;
+        }
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.04em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        .badge-Confirmed { background: #1d4ed8; color: #eff6ff; }
+        .badge-Quoted { background: #334155; color: #f1f5f9; }
+        .badge-Editing { background: #92400e; color: #fef3c7; }
+        .badge-Delivered { background: #065f46; color: #d1fae5; }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-main { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Lumière Photography Studio</h1>
+            <p>Package Quotes &amp; Album Delivery Management System (OOP Web Edition)</p>
+        </div>
+        <form action="/reload-csv" method="post" class="reload-form">
+            <button type="submit" class="btn">Reload CSV Data</button>
+        </form>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div>{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Recursive Total Revenue (Incl. Tax)</span>
+            <h2>PKR {{ "{:,.0f}".format(total_revenue | default(0)) }}</h2>
+        </div>
+        <div class="stat-card">
+            <span>Total Quotes</span>
+            <h2>{{ all_quotes_count | default(0) }}</h2>
+        </div>
+        <div class="stat-card">
+            <span>In Editing / Confirmed</span>
+            <h2>{{ (status_counts.get('Editing', 0) + status_counts.get('Confirmed', 0)) if status_counts else 0 }}</h2>
+        </div>
+        <div class="stat-card">
+            <span>Albums Delivered</span>
+            <h2>{{ status_counts.get('Delivered', 0) if status_counts else 0 }}</h2>
+        </div>
+    </div>
+
+    <div class="grid-main">
+        <div>
+            <div class="panel">
+                <h3>Create New Client Quote</h3>
+                <form action="/add-quote" method="post">
+                    <div class="form-group">
+                        <label for="quote_id">Quote ID (e.g., Q-105)</label>
+                        <input type="text" id="quote_id" name="quote_id" placeholder="Q-105" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="client_name">Client Name</label>
+                        <input type="text" id="client_name" name="client_name" placeholder="Ayesha &amp; Bilal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event_date">Event Date</label>
+                        <input type="date" id="event_date" name="event_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="package_type">Package Type</label>
+                        <select id="package_type" name="package_type">
+                            <option value="Wedding Package">Wedding Package</option>
+                            <option value="Portrait Package">Portrait Package</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hours">Coverage Hours</label>
+                        <input type="number" id="hours" name="hours" value="6" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="extra_units">Album Pages (Wedding) / Edited Prints (Portrait)</label>
+                        <input type="number" id="extra_units" name="extra_units" value="30" min="0" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Quote &amp; Sync CSV</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel">
+                <h3>Client Quotes &amp; Delivery Pipeline</h3>
+
+                <div class="filters">
+                    {% for st in ['All', 'Quoted', 'Confirmed', 'Editing', 'Delivered'] %}
+                        <a href="/?status={{ st }}" class="filter-link {% if selected_status == st %}active{% endif %}">{{ st }}</a>
+                    {% endfor %}
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client</th>
+                                <th>Package</th>
+                                <th>Event Date</th>
+                                <th>Hours</th>
+                                <th>Total (PKR)</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in quotes %}
+                                <tr>
+                                    <td><strong>{{ q.quote_id }}</strong></td>
+                                    <td>{{ q.client_name }}</td>
+                                    <td>{{ q.package_type }}</td>
+                                    <td>{{ q.event_date }}</td>
+                                    <td>{{ q.hours }} hrs</td>
+                                    <td><strong>PKR {{ "{:,.0f}".format(q.total_amount()) }}</strong></td>
+                                    <td><span class="badge badge-{{ q.status }}">{{ q.status }}</span></td>
+                                </tr>
+                            {% else %}
+                                <tr class="empty-row">
+                                    <td colspan="7">No quotes found for this filter.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>Active Album Delivery Tracker</h3>
+                <div id="delivery-tracker-list" style="display: grid; gap: 12px;"></div>
+            </div>
+            <div class="panel">
+                <h3>Multiple Inheritance MRO</h3>
+                <div class="pill-list">
+                    {% for cls_name in mro_list %}
+                        <span class="pill">{{ cls_name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    if (window.location.protocol !== "file:") return;
+
+    var STORAGE_KEY = "lumiere_studio_quotes_v2";
+
+    var defaultQuotes = [
+        { id: "Q-101", client: "Ayesha Tariq", pkg: "Wedding Package", date: "2026-12-20", hours: "8 hrs", total: "PKR 95,000", status: "Confirmed" },
+        { id: "Q-102", client: "Bilal Ahmad", pkg: "Portrait Package", date: "2026-12-22", hours: "3 hrs", total: "PKR 24,000", status: "Quoted" },
+        { id: "Q-103", client: "Zainab Raza", pkg: "Wedding Package", date: "2026-12-27", hours: "6 hrs", total: "PKR 72,000", status: "Editing" },
+        { id: "Q-104", client: "Hamza Siddiqui", pkg: "Portrait Package", date: "2026-12-15", hours: "2 hrs", total: "PKR 16,000", status: "Delivered" }
+    ];
+
+    function loadQuotes() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (err) {}
+        var copy = defaultQuotes.slice();
+        saveQuotes(copy);
+        return copy;
+    }
+
+    function saveQuotes(list) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {}
+    }
+
+    var quotesData = loadQuotes();
+    var currentFilter = "All";
+
+    var tbody = document.querySelector("tbody");
+    var filtersDiv = document.querySelector(".filters");
+    var trackerList = document.getElementById("delivery-tracker-list");
+    var statuses = ["All", "Quoted", "Confirmed", "Editing", "Delivered"];
+
+    var nextStep = {
+        "Quoted": { next: "Confirmed", label: "Confirm →" },
+        "Confirmed": { next: "Editing", label: "Start Editing →" },
+        "Editing": { next: "Delivered", label: "Mark Delivered ✓" }
+    };
+
+    var stageInfo = {
+        "Quoted": { pct: 25, color: "#64748b", text: "Step 1/4: Quote Sent (25%)" },
+        "Confirmed": { pct: 50, color: "#2563eb", text: "Step 2/4: Booking Confirmed (50%)" },
+        "Editing": { pct: 75, color: "#d97706", text: "Step 3/4: Editing & Album Layout (75%)" },
+        "Delivered": { pct: 100, color: "#059669", text: "Step 4/4: Delivered — Automatically Completed (100%)" }
+    };
+
+    function parsePkr(str) {
+        var n = parseInt(String(str || "").replace(/[^\d]/g, ""), 10);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function formatPkr(num) {
+        return "PKR " + Number(num || 0).toLocaleString("en-US");
+    }
+
+    function updateStats() {
+        var statH2s = document.querySelectorAll(".stat-card h2");
+        if (statH2s.length < 4) return;
+
+        var totalPkr = 0;
+        var activeCount = 0;
+        var deliveredCount = 0;
+
+        quotesData.forEach(function (q) {
+            totalPkr += parsePkr(q.total);
+            if (q.status === "Editing" || q.status === "Confirmed") activeCount++;
+            if (q.status === "Delivered") deliveredCount++;
+        });
+
+        statH2s[0].textContent = formatPkr(totalPkr);
+        statH2s[1].textContent = String(quotesData.length);
+        statH2s[2].textContent = String(activeCount);
+        statH2s[3].textContent = String(deliveredCount);
+    }
+
+    function renderTracker() {
+        if (!trackerList) return;
+        var pending = quotesData.filter(function (q) { return q.status !== "Delivered"; });
+
+        if (pending.length === 0) {
+            trackerList.innerHTML = "<div style='color:#94a3b8;font-size:0.88rem;'>All client albums are delivered &amp; completed!</div>";
+            return;
+        }
+
+        trackerList.innerHTML = pending.map(function (q) {
+            var info = stageInfo[q.status] || stageInfo["Quoted"];
+            var act = nextStep[q.status];
+            return "<div style='background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;'>" +
+                "<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;'>" +
+                    "<div><strong>" + q.id + " — " + q.client + "</strong> <span style='color:#94a3b8;font-size:0.82rem;'>(" + q.pkg + " • " + q.date + ")</span></div>" +
+                    "<div style='display:flex;gap:6px;'>" +
+                        "<button type='button' class='btn advance-btn' data-id='" + q.id + "' style='padding:4px 10px;font-size:0.78rem;'>" + act.label + "</button>" +
+                        "<button type='button' class='btn remove-btn' data-id='" + q.id + "' style='padding:4px 10px;font-size:0.78rem;background:#450a0a;border-color:#7f1d1d;color:#fecaca;'>Remove</button>" +
+                    "</div>" +
+                "</div>" +
+                "<div style='font-size:0.8rem;color:#cbd5e1;margin-bottom:6px;'>" + info.text + "</div>" +
+                "<div style='width:100%;height:7px;background:#1e293b;border-radius:999px;overflow:hidden;'>" +
+                    "<div style='width:" + info.pct + "%;height:100%;background:" + info.color + ";transition:width 0.25s ease;'></div>" +
+                "</div>" +
+            "</div>";
+        }).join("");
+    }
+
+    function renderTable(filterStatus) {
+        if (!tbody) return;
+        currentFilter = filterStatus || "All";
+        var rows = currentFilter === "All"
+            ? quotesData
+            : quotesData.filter(function (q) { return q.status === currentFilter; });
+
+        if (rows.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='8'>No quotes found for this filter.</td></tr>";
+            return;
+        }
+
+        tbody.innerHTML = rows.map(function (q) {
+            var isDelivered = q.status === "Delivered";
+            var act = nextStep[q.status];
+            var stageBtn = isDelivered
+                ? "<span style='color:#10b981;font-size:0.8rem;font-weight:600;margin-right:8px;'>Completed</span>"
+                : "<button type='button' class='btn advance-btn' data-id='" + q.id + "' style='padding:4px 9px;font-size:0.76rem;margin-right:6px;'>" + act.label + "</button>";
+
+            var removeBtn = "<button type='button' class='btn remove-btn' data-id='" + q.id + "' style='padding:4px 9px;font-size:0.76rem;background:#450a0a;border-color:#7f1d1d;color:#fecaca;'>Remove</button>";
+
+            return "<tr>" +
+                "<td><strong>" + q.id + "</strong></td>" +
+                "<td>" + q.client + "</td>" +
+                "<td>" + q.pkg + "</td>" +
+                "<td>" + q.date + "</td>" +
+                "<td>" + q.hours + "</td>" +
+                "<td><strong>" + q.total + "</strong></td>" +
+                "<td><span class='badge badge-" + q.status + "'>" + q.status + "</span></td>" +
+                "<td style='white-space:nowrap;'>" + stageBtn + removeBtn + "</td>" +
+                "</tr>";
+        }).join("");
+    }
+
+    function syncUI() {
+        saveQuotes(quotesData);
+        updateStats();
+        renderTable(currentFilter);
+        renderTracker();
+    }
+
+    document.addEventListener("click", function (e) {
+        var advBtn = e.target.closest(".advance-btn");
+        if (advBtn) {
+            var idToAdvance = advBtn.getAttribute("data-id");
+            var found = quotesData.find(function (item) { return item.id === idToAdvance; });
+            if (found && nextStep[found.status]) {
+                found.status = nextStep[found.status].next;
+                syncUI();
+            }
+            return;
+        }
+
+        var remBtn = e.target.closest(".remove-btn");
+        if (remBtn) {
+            var idToRemove = remBtn.getAttribute("data-id");
+            quotesData = quotesData.filter(function (item) { return item.id !== idToRemove; });
+            syncUI();
+        }
+    });
+
+    if (filtersDiv) {
+        filtersDiv.innerHTML = statuses.map(function (st, idx) {
+            return "<a href='#' data-status='" + st + "' class='filter-link" + (idx === 0 ? " active" : "") + "'>" + st + "</a>";
+        }).join("");
+
+        filtersDiv.addEventListener("click", function (e) {
+            var link = e.target.closest(".filter-link");
+            if (!link) return;
+            e.preventDefault();
+            var chosen = link.getAttribute("data-status");
+
+            filtersDiv.querySelectorAll(".filter-link").forEach(function (el) {
+                el.classList.remove("active");
+            });
+            link.classList.add("active");
+            renderTable(chosen);
+        });
+    }
+
+    var quoteForm = document.querySelector("form[action='/add-quote']");
+    if (quoteForm) {
+        quoteForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var qId = ((document.getElementById("quote_id") || {}).value || "").trim() || ("Q-" + (101 + quotesData.length));
+            var client = ((document.getElementById("client_name") || {}).value || "").trim() || "New Client";
+            var date = ((document.getElementById("event_date") || {}).value || "").trim() || "2026-12-30";
+            var pkg = ((document.getElementById("package_type") || {}).value || "Wedding Package");
+            var hrs = parseInt(((document.getElementById("hours") || {}).value || "6"), 10) || 6;
+            var units = parseInt(((document.getElementById("extra_units") || {}).value || "30"), 10) || 0;
+
+            var amount = pkg === "Wedding Package"
+                ? (hrs * 10000 + units * 500)
+                : (hrs * 6000 + units * 400);
+
+            quotesData.push({
+                id: qId,
+                client: client,
+                pkg: pkg,
+                date: date,
+                hours: hrs + " hrs",
+                total: formatPkr(amount),
+                status: "Quoted"
+            });
+
+            syncUI();
+            quoteForm.reset();
+        });
+    }
+
+    var reloadForm = document.querySelector("form[action='/reload-csv']");
+    if (reloadForm) {
+        reloadForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            localStorage.removeItem(STORAGE_KEY);
+            quotesData = loadQuotes();
+            syncUI();
+        });
+    }
+
+    var pillList = document.querySelector(".pill-list");
+    if (pillList) {
+        var mro = ["ExpeditedQuote", "WeddingQuote", "PortraitQuote", "BaseQuote", "object"];
+        pillList.innerHTML = mro.map(function (name) {
+            return "<span class='pill'>" + name + "</span>";
+        }).join("");
+    }
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+        if (node.nodeValue && (node.nodeValue.indexOf("{%") !== -1 || node.nodeValue.indexOf("{{") !== -1)) {
+            node.nodeValue = "";
+        }
+    }
+
+    syncUI();
+})();
+</script>
+</body>
+</html>
